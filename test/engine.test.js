@@ -208,3 +208,26 @@ test('fuzz: random legal play finishes every game for 2-4 players', () => {
     }
   }
 });
+
+test('game history records actions with the acting player and round', () => {
+  let g = started(3, 12);
+  const pi = g.turnOrder[g.cur];
+  const before = g.history.length;
+  g = settle(place(g, { bridge: 'white', end: 'left', space: { kind: 'well' } }));
+  const added = g.history.slice(before);
+  assert.ok(added.length >= 1);
+  assert.equal(added[0].p, pi);
+  assert.equal(added[0].r, 1);
+  assert.match(added[0].msg, /placed a white \d at the Well.*lantern reward/);
+  assert.ok(g.history.every((h) => typeof h.msg === 'string' && Number.isInteger(h.p) && Number.isInteger(h.r)));
+});
+
+test('game history is capped and ends with a result line per player', () => {
+  const n = 3;
+  let g = createGame({ players: n, seed: 5 });
+  const r = (() => { let s = 7; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); })();
+  while (g.phase !== 'over') g = apply(g, randomAction(g, r));
+  assert.ok(g.history.length <= 250);
+  assert.equal(g.history.filter((h) => /finished with \d+ clan points/.test(h.msg)).length, n);
+  assert.ok(g.history.some((h) => /Round 2 begins/.test(h.msg)));
+});

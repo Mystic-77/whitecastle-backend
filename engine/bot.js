@@ -33,6 +33,19 @@ function randomAction(g, r = Math.random) {
       }
       return a;
     }
+    case 'geisha': {
+      const a = { ...base, audience: pr.audience && r() < 0.6 };
+      if (pr.moves.length && r() < 0.7) {
+        const m = pick(r, pr.moves);
+        a.move = { from: m.from, steps: m.steps, to: pick(r, m.targets) };
+      }
+      return a;
+    }
+    case 'pick': {
+      const idx = pr.options.map((_, i) => i), picks = [];
+      while (picks.length < pr.count) picks.push(idx.splice(Math.floor(r() * idx.length), 1)[0]);
+      return { ...base, picks };
+    }
     default: throw new Error(`bot cannot answer ${pr.type}`);
   }
 }

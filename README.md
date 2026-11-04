@@ -18,7 +18,16 @@ Frontend lives in the separate `whitecastle-frontend` repo. Live at https://whit
 
 ## Status
 
-Base-game engine done and tested against placeholder data. TODO: real card/tile data, Matcha module, solo mode, persistence (rooms are in memory), frontend polish.
+Base game **and the Matcha expansion** are implemented in the engine and tested against placeholder data (35 tests incl. full-game fuzzing for 2-4 players, with and without Matcha). Rooms have a host-controlled Matcha toggle, a persistent game log (`history`, each entry has a `seq`) and chat.
+
+Matcha covers: green bridge/dice (4 turns per round, round ends with 4 dice left), Tea Fields, Outskirts of Himeji (Flower/Calligraphy decks, yellow/blue curtains), Geishas + Chasen, Path of Tea, Tea House, Pond Overlook + water lilies, Ceremony tiles (all 20 effects from the rulebook appendix), green domain line, and the extra scoring. The blue/yellow pairing on each physical Ceremony tile and every card effect are placeholders.
+
+TODO: real card/tile data, solo mode (both rulebooks), persistence (rooms are in memory), the 120/160 clan point tiles.
+
+### Protocol (WebSocket `/ws`, JSON)
+
+client -> server: `create|demo {name, matcha, bots}`, `join {room, name}`, `options {matcha}` (host, pre-start), `addBot`, `start`, `act {action}` (engine action), `chat {text}`.
+server -> client: `room` (seats, options), `state {game, legal}`, `chat {msg}`, `chatlog {msgs}`, `error {msg}`.
 
 ## Run
 

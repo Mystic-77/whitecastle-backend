@@ -30,7 +30,70 @@ const castleCard = (prefix, i) => ({
 
 const dieColors = ['coral', 'black', 'white'];
 
+// ---------------------------------------------------------------- Matcha expansion (PLACEHOLDER content)
+// Structure follows the Matcha rulebook; card effects are invented except the Ceremony tiles, whose
+// effects are listed in the rulebook appendix (the blue/yellow pairing per physical tile is a guess).
+const blueFor = (x) => [{ option: { cost: { seal: 1 }, then: x } }]; // blue curtains cost a seal
+
+const flowerCard = (deck, i) => {
+  const yellow = snip(i + 2), free = snip(i + 6);
+  return { id: `${deck[0]}${i}`, deck, yellow, blue: blueFor(free), blueFree: free, lantern: [{ gain: { chasen: 1 } }], twoPlayerOut: i % 4 === 3 };
+};
+
+const CEREMONY_BLUE = [
+  [{ anyOrder: [[{ do: 'geisha' }], [{ any: 1 }]] }],
+  [{ anyOrder: [[{ do: 'courtier' }], [{ gain: { influence: 1 } }]] }],
+  [{ anyOrder: [[{ do: 'castleAny' }], [{ gain: { coin: 1 } }]] }],
+  [{ do: 'yardBlue' }],
+  [{ anyOrder: [[{ do: 'gardener' }], [{ gain: { cp: 1 } }]] }],
+  [{ anyOrder: [[{ do: 'warrior' }], [{ gain: { coin: 2 } }]] }],
+  [{ do: 'geishaStep' }],
+  [{ do: 'climbFree' }],
+  [{ do: 'castleAny' }],
+  [{ do: 'blueFree' }],
+];
+const CEREMONY_YELLOW = [
+  [{ do: 'stoneRewards2' }],
+  [{ anyOrder: [[{ do: 'lantern' }], [{ gain: { seal: 1 } }]] }],
+  [{ do: 'castleLight2' }],
+  [{ do: 'yardYellow2' }],
+  [{ gain: { cp: 4 } }],
+  [{ gain: { coin: 7 } }],
+  [{ do: 'well' }, { do: 'well' }],
+  [{ gain: { seal: 4 } }],
+  [{ do: 'lilies' }, { do: 'lilies' }],
+  [{ do: 'skirtsYellowBoth' }],
+];
+
+const matcha = {
+  placeholder: true,
+  teaFields: [{ printed: 4 }, { printed: 2 }],
+  outskirts: [{ printed: 5, deck: 'calligraphy' }, { printed: 3, deck: 'flower' }],
+  teaHouseRooms: ['gardener', 'courtier', 'warrior'], // which clan member each Tea House room scores
+  greenLine: { printed: 5, cells: range(5, (i) => snip(i + 1)) },
+  decks: {
+    flower: range(8, (i) => flowerCard('flower', i)),
+    calligraphy: range(8, (i) => flowerCard('calligraphy', i)),
+  },
+  lilies: [
+    [{ gain: { coin: 2 } }], [{ gain: { chasen: 1 } }], [{ gain: { iron: 1 } }], [{ gain: { food: 1 } }],
+    [{ gain: { cp: 1 } }], [{ gain: { chasen: 2 } }], [{ gain: { mop: 1 } }], [{ gain: { seal: 1 } }],
+  ].map((ops, i) => ({ id: `wl${i}`, ops })),
+  ceremony: range(10, (i) => ({ id: `cer${i}`, blue: CEREMONY_BLUE[i], yellow: CEREMONY_YELLOW[i] })),
+  extra: { // cards/tiles shuffled into the base decks when playing with Matcha
+    steward: range(3, (i) => castleCard('mst', i)),
+    diplomat: range(3, (i) => castleCard('mdp', i)),
+    daimyo: range(3, (i) => ({ id: `mdm${i}`, slots: [{ ops: [{ gain: { chasen: 2 } }] }, { ops: [{ gain: { cp: 5 } }] }, { ops: snip(i + 3) }] })),
+    gardenPlant: range(3, (i) => ({ id: `mgp${i}`, type: 'plant', foodCost: 1 + (i % 3), ops: snip(i + 2), cp: 4 + i })),
+    gardenStone: range(3, (i) => ({ id: `mgs${i}`, type: 'stone', foodCost: 2 + (i % 2), ops: snip(i + 4), cp: 4 + i })),
+    startResource: range(3, (i) => ({ id: `msr${i}`, ops: [{ gain: { chasen: 1, coin: 2 } }], lantern: [{ gain: { chasen: 1 } }], decree: null })),
+    startAction: range(2, (i) => ({ id: `msa${i}`, rows: [snip(i + 1), snip(i + 5), snip(i + 8)], lantern: [{ gain: { chasen: 1 } }] })),
+    yards: range(4, (i) => ({ id: `my${i}`, ironCost: 1 + i, value: 1 + (i % 2), blue: snip(i + 3), yellow: snip(i + 7), ops: [{ anyOrder: [snip(i + 3), snip(i + 7)] }] })),
+  },
+};
+
 module.exports = {
+  matcha,
   id: 'placeholder',
   placeholder: true,
 
@@ -69,6 +132,8 @@ module.exports = {
     id: `y${i}`,
     ironCost: 1 + (i % 5),
     value: 1 + (i % 2),
+    blue: snip(i), // blue-background action
+    yellow: snip(i + 2), // yellow-background reward
     ops: [{ anyOrder: [snip(i), snip(i + 2)] }],
   })),
   decks: {
@@ -78,8 +143,8 @@ module.exports = {
       id: `dm${i}`,
       slots: [{ ops: [{ gain: { seal: 2 } }] }, { ops: [{ gain: { cp: 4 } }] }, { ops: snip(i) }],
     })),
-    gardenPlant: range(5, (i) => ({ id: `gp${i}`, foodCost: 1 + (i % 3), ops: snip(i), cp: 3 + i })),
-    gardenStone: range(5, (i) => ({ id: `gs${i}`, foodCost: 1 + (i % 3), ops: snip(i + 1), cp: 3 + i })),
+    gardenPlant: range(5, (i) => ({ id: `gp${i}`, type: 'plant', foodCost: 1 + (i % 3), ops: snip(i), cp: 3 + i })),
+    gardenStone: range(5, (i) => ({ id: `gs${i}`, type: 'stone', foodCost: 1 + (i % 3), ops: snip(i + 1), cp: 3 + i })),
     startResource: range(9, (i) => ({
       id: `sr${i}`,
       ops: [{ gain: { [['food', 'iron', 'mop'][i % 3]]: 2, coin: 2 } }],
