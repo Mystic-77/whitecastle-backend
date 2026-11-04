@@ -1,0 +1,5 @@
+node_modules/
+# publisher material (copyrighted) - kept locally for reference only, never committed
+rules/*.pdf
+rules/components/
+rules/cards/
