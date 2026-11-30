@@ -3,3 +3,4 @@ node_modules/
 rules/*.pdf
 rules/components/
 rules/cards/
+rules/RULES-NOTES.md

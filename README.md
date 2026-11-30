@@ -13,7 +13,6 @@ Frontend lives in the separate `whitecastle-frontend` repo. Live at https://whit
 - `engine/bot.js` - random-legal-move player (fills empty seats, fuzz tests).
 - `data/placeholder.js` - **placeholder** card/tile data (invented effects; real data replaces it, same shape). Card effects are written in a tiny "ops" grammar documented at the top of `engine/game.js`.
 - `server.js` - WebSocket server (`/ws`), in-memory rooms, bots. `GET /healthz` for checks.
-- `rules/RULES-NOTES.md` - condensed transcription of the base + Matcha rulebooks (the PDFs themselves are not committed).
 - `test/` - `npm test` (rules tests incl. the rulebook's worked 76 CP scoring example, plus a fuzz test playing full random games for 2-4 players).
 
 ## Status
